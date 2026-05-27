@@ -1,0 +1,18 @@
+# Virtual Environment
+venv/
+
+# Python compiled cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Local deep learning model weights (too large for Git)
+models/
+
+# Synthesized audio outputs and test clips
+audio_cache/
+*.wav
+
+# macOS System files
+.DS_Store

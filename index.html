@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S. - Local Voice Synthesis Hub</title>
+    <meta name="description" content="Centre de contrôle et base de données locale pour la synthèse vocale et le clônage de voix de J.A.R.V.I.S. sur macOS.">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="hud-container">
+        <!-- HUD HEADER -->
+        <header class="hud-header" id="mainHeader">
+            <div class="hud-title-area">
+                <div class="hud-logo">
+                    <div class="hud-logo-ring"></div>
+                    <div class="hud-logo-core"></div>
+                </div>
+                <div class="hud-title">
+                    <h1>PROJECT J.A.R.V.I.S. <span>V1.0</span></h1>
+                </div>
+            </div>
+            
+            <div class="hud-status-bar">
+                <div class="status-item">
+                    <span class="status-label">SYS_STATE:</span>
+                    <span class="status-dot active"></span>
+                    <span class="status-val" style="color: #00ff66; margin-left: 5px;">ONLINE</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">ACTIVE_CORE:</span>
+                    <span class="status-val" id="coreName">LOCAL_CPU/GPU</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">TIME:</span>
+                    <span class="status-val" id="systemClock">00:00:00</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- HUD BODY -->
+        <main class="hud-body">
+            <!-- SIDEBAR / NAV -->
+            <nav class="hud-sidebar" id="sidebarNav">
+                <div class="nav-group">
+                    <span class="nav-title">HUD CONTROL</span>
+                    <button class="nav-btn active" data-tab="console" id="btnConsole">
+                        <span class="btn-icon">🖥️</span> CONSOLE HUD
+                    </button>
+                    <button class="nav-btn" data-tab="database" id="btnDatabase">
+                        <span class="btn-icon">📊</span> ALTERNATIVES TTS
+                    </button>
+                    <button class="nav-btn" data-tab="guides" id="btnGuides">
+                        <span class="btn-icon">🛠️</span> INSTALLATION HUBS
+                    </button>
+                    <button class="nav-btn" data-tab="sandbox" id="btnSandbox">
+                        <span class="btn-icon">🎙️</span> VOCAL SANDBOX
+                    </button>
+                </div>
+                
+                <div class="nav-group" style="margin-top: 20px;">
+                    <span class="nav-title">SYS SECURITY</span>
+                    <button class="nav-btn" data-tab="access" id="btnAccess">
+                        <span class="btn-icon">🛡️</span> AGENT ACCESS
+                    </button>
+                </div>
+
+                <div class="sidebar-footer">
+                    <p>PROTOCOLE : <span>ACTIVE</span></p>
+                    <p style="font-size: 0.75rem; opacity: 0.6;">JARVIS LOCAL SPEECH ENGINE</p>
+                </div>
+            </nav>
+
+            <!-- CONTENT PANEL -->
+            <section class="hud-content" id="hudContentArea">
+                
+                <!-- TAB 1: CONSOLE HUD -->
+                <div class="tab-panel active" id="tab-console">
+                    <div class="panel-grid-2x2">
+                        <div class="dashboard-card">
+                            <div class="card-title">STATUT DU SYSTÈME <span style="color: var(--cyan);">[VÉLOCITÉ]</span></div>
+                            <div class="card-value">1.0x RTF</div>
+                            <div class="card-subtext">Synthèse en temps réel ciblée sur architecture locale Apple Silicon (M1/M2/M3).</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <div class="card-title">MODÈLE RECOMMANDÉ <span style="color: var(--amber);">[QUALITÉ]</span></div>
+                            <div class="card-value" style="color: var(--amber);">XTTS v2 / Kokoro</div>
+                            <div class="card-subtext">Fournit la meilleure intonation britannique calme et chaleureuse.</div>
+                        </div>
+                    </div>
+
+                    <!-- ARC REACTOR GRAPHIC -->
+                    <div class="arc-reactor-container">
+                        <div class="arc-reactor" id="arcReactorInteractive" onclick="triggerJarvisVoice()">
+                            <svg viewBox="0 0 200 200">
+                                <!-- Background rings -->
+                                <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(0, 229, 255, 0.05)" stroke-width="6"/>
+                                <circle cx="100" cy="100" r="75" fill="none" stroke="rgba(255, 145, 0, 0.05)" stroke-width="2"/>
+                                
+                                <!-- Animated rotating outer rings -->
+                                <circle class="arc-ring-outer" cx="100" cy="100" r="82" fill="none" stroke-width="4" stroke-dasharray="10 20 40 10 5 15"/>
+                                <circle class="arc-ring-mid" cx="100" cy="100" r="68" fill="none" stroke-width="3" stroke-dasharray="30 15 5 10 40 5"/>
+                                <circle class="arc-ring-inner" cx="100" cy="100" r="54" fill="none" stroke-width="2" stroke-dasharray="15 5 25 10"/>
+                                
+                                <!-- Core power indicator -->
+                                <circle cx="100" cy="100" r="30" fill="none" stroke="var(--cyan)" stroke-width="3" opacity="0.3"/>
+                            </svg>
+                            <div class="arc-reactor-core"></div>
+                        </div>
+                        <div class="arc-reactor-status">
+                            <h3 id="arcStatusText">J.A.R.V.I.S. CENTRAL CORE</h3>
+                            <p>Cliquez sur le réacteur Arc pour lancer le protocole vocal d'accueil.</p>
+                        </div>
+                    </div>
+
+                    <!-- TERMINAL LOGGER -->
+                    <div class="terminal-window" id="terminalLogs">
+                        <div class="terminal-line success"><span class="terminal-prompt">></span> [SYS_START] Initialisation du tableau de bord holographique Jarvis...</div>
+                        <div class="terminal-line success"><span class="terminal-prompt">></span> [SYS_START] Chargement de la base de données locale d'alternatives vocales.</div>
+                        <div class="terminal-line info"><span class="terminal-prompt">></span> [SYS_INFO] Recherche effectuée : Piper, XTTS, Kokoro, F5-TTS et RVC répertoriés.</div>
+                        <div class="terminal-line info"><span class="terminal-prompt">></span> [SYS_INFO] Moteur WebSpeechAPI actif dans le bac à sable de démonstration.</div>
+                        <div class="terminal-line warning"><span class="terminal-prompt">></span> [SYS_WARN] En attente de l'installation des scripts de backend pour le clônage local.</div>
+                        <div class="terminal-line"><span class="terminal-prompt">></span> Prêt pour l'exécution, Monsieur.</div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: TTS ALTERNATIVES DATABASE -->
+                <div class="tab-panel" id="tab-database">
+                    <h2 class="nav-title" style="font-size: 1.3rem; margin-bottom: 20px; padding-left: 0; color: var(--cyan);">Base de données des alternatives TTS</h2>
+                    <p style="margin-bottom: 25px; color: var(--gray-muted);">Voici notre tableau comparatif des solutions gratuites et locales pour imiter la voix de J.A.R.V.I.S. sur votre machine.</p>
+                    
+                    <div class="db-grid" id="ttsDatabaseGrid">
+                        
+                        <!-- PIPER TTS -->
+                        <div class="db-card">
+                            <div class="db-card-header">
+                                <h3 class="db-card-title">Piper TTS</h3>
+                                <span class="db-badge badge-speed">RAPIDE [CPU]</span>
+                            </div>
+                            <div class="db-metrics">
+                                <div class="metric-item">
+                                    <span class="metric-label">Vitesse (RTF)</span>
+                                    <span class="metric-val">~0.15x (Ultra Rapide)</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Mémoire RAM</span>
+                                    <span class="metric-val">~150 Mo</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Clônage</span>
+                                    <span class="metric-val">Pré-entraîné uniquement</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">License</span>
+                                    <span class="metric-val">MIT</span>
+                                </div>
+                            </div>
+                            <p class="db-desc">Générateur ultra-rapide écrit en C++. Idéal pour de la réponse immédiate sur n'importe quel ordinateur, même sur Raspberry Pi.</p>
+                            <div class="db-pros-cons">
+                                <div class="pro-item"><span>✓</span> Modèles ONNX pré-entraînés très stables.</div>
+                                <div class="con-item"><span>✗</span> Ne permet pas de clônage dynamique à la volée.</div>
+                            </div>
+                        </div>
+
+                        <!-- XTTS V2 -->
+                        <div class="db-card">
+                            <div class="db-card-header">
+                                <h3 class="db-card-title">XTTS v2</h3>
+                                <span class="db-badge badge-quality">CLÔNAGE PREMIUM</span>
+                            </div>
+                            <div class="db-metrics">
+                                <div class="metric-item">
+                                    <span class="metric-label">Vitesse (RTF)</span>
+                                    <span class="metric-val">~0.8x - 1.2x (Moyen)</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Mémoire RAM</span>
+                                    <span class="metric-val">~4 Go - 6 Go VRAM</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Clônage</span>
+                                    <span class="metric-val">Zero-shot (6-10 sec clip)</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">License</span>
+                                    <span class="metric-val">CPML (Non-Comm)</span>
+                                </div>
+                            </div>
+                            <p class="db-desc">Le standard de fait pour le clônage en local. En lui fournissant un simple fichier audio de Paul Bettany (Jarvis), il reproduit son timbre de voix exacte.</p>
+                            <div class="db-pros-cons">
+                                <div class="pro-item"><span>✓</span> Voix extrêmement réaliste avec émotions.</div>
+                                <div class="con-item"><span>✗</span> Lourd, nécessite un GPU décent (Apple Silicon MPS).</div>
+                            </div>
+                        </div>
+
+                        <!-- KOKORO TTS -->
+                        <div class="db-card">
+                            <div class="db-card-header">
+                                <h3 class="db-card-title">Kokoro TTS</h3>
+                                <span class="db-badge badge-speed">OPTIMAL [CPU/GPU]</span>
+                            </div>
+                            <div class="db-metrics">
+                                <div class="metric-item">
+                                    <span class="metric-label">Vitesse (RTF)</span>
+                                    <span class="metric-val">~0.2x (Très Rapide)</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Mémoire RAM</span>
+                                    <span class="metric-val">~500 Mo</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Clônage</span>
+                                    <span class="metric-val">Style presets / Filtres</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">License</span>
+                                    <span class="metric-val">Apache 2.0</span>
+                                </div>
+                            </div>
+                            <p class="db-desc">Moteur ultra-performant basé sur StyleTTS2. Kokoro génère une voix incroyablement naturelle pour seulement 82 millions de paramètres.</p>
+                            <div class="db-pros-cons">
+                                <div class="pro-item"><span>✓</span> Rapport qualité/légèreté exceptionnel.</div>
+                                <div class="con-item"><span>✗</span> Moins de flexibilité sur le clônage multi-accent.</div>
+                            </div>
+                        </div>
+
+                        <!-- F5-TTS -->
+                        <div class="db-card">
+                            <div class="db-card-header">
+                                <h3 class="db-card-title">F5-TTS</h3>
+                                <span class="db-badge badge-quality">FLOW MATCHING</span>
+                            </div>
+                            <div class="db-metrics">
+                                <div class="metric-item">
+                                    <span class="metric-label">Vitesse (RTF)</span>
+                                    <span class="metric-val">~0.5x (Rapide)</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Mémoire RAM</span>
+                                    <span class="metric-val">~3 Go VRAM</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Clônage</span>
+                                    <span class="metric-val">Zero-shot rapide</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">License</span>
+                                    <span class="metric-val">CC-BY-NC 4.0</span>
+                                </div>
+                            </div>
+                            <p class="db-desc">Nouvelle architecture basée sur le flow-matching. Excellente capacité de clônage de voix, plus rapide et stable que les approches autoregressives.</p>
+                            <div class="db-pros-cons">
+                                <div class="pro-item"><span>✓</span> Très robuste au bruit de fond des voix.</div>
+                                <div class="con-item"><span>✗</span> Installation complexe avec dépendances C++.</div>
+                            </div>
+                        </div>
+
+                        <!-- RVC v2 -->
+                        <div class="db-card">
+                            <div class="db-card-header">
+                                <h3 class="db-card-title">RVC v2 (Morphing)</h3>
+                                <span class="db-badge badge-morph">CONVERTISSEUR DE VOIX</span>
+                            </div>
+                            <div class="db-metrics">
+                                <div class="metric-item">
+                                    <span class="metric-label">Vitesse (RTF)</span>
+                                    <span class="metric-val">~0.1x (Temps réel)</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Mémoire RAM</span>
+                                    <span class="metric-val">~1.5 Go VRAM</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Clônage</span>
+                                    <span class="metric-val">Traducteur (modèle entraîné)</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">License</span>
+                                    <span class="metric-val">MIT</span>
+                                </div>
+                            </div>
+                            <p class="db-desc">Retrieval-based Voice Conversion. Au lieu de synthétiser le texte, il prend n'importe quelle voix générée par Piper et la "morphe" instantanément en Jarvis.</p>
+                            <div class="db-pros-cons">
+                                <div class="pro-item"><span>✓</span> La ressemblance la plus parfaite possible (Paul Bettany).</div>
+                                <div class="con-item"><span>✗</span> Nécessite un pipeline en deux étapes (TTS + RVC).</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- TAB 3: INSTALLATION GUIDES -->
+                <div class="tab-panel" id="tab-guides">
+                    <h2 class="nav-title" style="font-size: 1.3rem; margin-bottom: 20px; padding-left: 0; color: var(--cyan);">Centre d'Installation Local</h2>
+                    <p style="margin-bottom: 25px; color: var(--gray-muted);">Voici les scripts d'installation pas-à-pas pour implémenter ces solutions sur votre macOS localement.</p>
+                    
+                    <div class="guide-container">
+                        
+                        <!-- OPTION A: KOKORO TTS SETUP -->
+                        <div class="guide-step">
+                            <div class="guide-step-title"><span class="step-num">1</span> Option A : Installation ultra-rapide de Kokoro TTS</div>
+                            <p style="color: var(--gray-muted); margin-bottom: 10px;">Le moyen le plus simple et le plus rapide d'obtenir une synthèse vocale de haute qualité sur CPU en Python local.</p>
+                            
+                            <div class="code-block-wrapper">
+                                <div class="code-header">
+                                    <span>terminal (bash)</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                                </div>
+                                <pre><code class="language-bash"># Créer et activer un environnement virtuel Python
+python3 -m venv venv
+source venv/bin/activate
+
+# Installer Kokoro-onnx et les dépendances audio
+pip install kokoro-onnx sounddevice numpy
+
+# Télécharger le modèle léger Kokoro 82M ONNX et le fichier de voix
+curl -L -O https://github.com/theodoregit/kokoro-onnx/releases/download/v1.0/kokoro-v1.0.onnx
+curl -L -O https://github.com/theodoregit/kokoro-onnx/releases/download/v1.0/voices.json
+</code></pre>
+                            </div>
+
+                            <p style="color: var(--gray-muted); margin: 15px 0 10px 0;">Script Python minimaliste pour générer un fichier vocal :</p>
+                            
+                            <div class="code-block-wrapper">
+                                <div class="code-header">
+                                    <span>generate_kokoro.py</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                                </div>
+                                <pre><code class="language-python">import soundfile as sf
+from kokoro_onnx import Kokoro
+
+# Charger le modèle
+kokoro = Kokoro("kokoro-v1.0.onnx", "voices.json")
+
+# Générer l'audio avec une voix britannique (af_nicole ou am_adam)
+# Nous pouvons ajuster les styles pour s'approcher de l'intonation calme de Jarvis
+samples, sample_rate = kokoro.create(
+    "Welcome back, sir. All core systems are running at nominal levels.",
+    voice="am_adam", 
+    speed=0.9, 
+    trim=True
+)
+
+# Sauvegarder en local
+sf.write("jarvis_welcome.wav", samples, sample_rate)
+print("Fichier jarvis_welcome.wav généré avec succès !")
+</code></pre>
+                            </div>
+                        </div>
+
+                        <!-- OPTION B: XTTS V2 VOICE CLONING -->
+                        <div class="guide-step">
+                            <div class="guide-step-title"><span class="step-num">2</span> Option B : Clônage vocal direct (XTTS v2)</div>
+                            <p style="color: var(--gray-muted); margin-bottom: 10px;">Cette option nécessite un GPU décent (Mac M1/M2/M3) pour obtenir un clônage précis et dynamique.</p>
+                            
+                            <div class="code-block-wrapper">
+                                <div class="code-header">
+                                    <span>terminal (bash)</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                                </div>
+                                <pre><code class="language-bash"># Activer votre environnement virtuel
+source venv/bin/activate
+
+# Installer PyTorch avec accélération MPS Apple Silicon et le module TTS de Coqui
+pip install torch torchvision torchaudio
+pip install TTS
+
+# Préparez un échantillon audio propre de Jarvis nommé 'jarvis_ref.wav' (6 à 10 secondes)
+</code></pre>
+                            </div>
+
+                            <p style="color: var(--gray-muted); margin: 15px 0 10px 0;">Script Python de clônage de voix local :</p>
+                            
+                            <div class="code-block-wrapper">
+                                <div class="code-header">
+                                    <span>clone_jarvis.py</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                                </div>
+                                <pre><code class="language-python">import torch
+from TTS.api import TTS
+
+# Utiliser le GPU MPS d'Apple Silicon si disponible
+device = "mps" if torch.backends.mps.is_available() else "cpu"
+print(f"Exécution du clônage sur : {device}")
+
+# Charger le modèle de clônage multi-voix XTTS
+tts = TTS("tts_models/multilingual/multi-dataset/xtts_v2").to(device)
+
+# Lancer la synthèse avec clônage
+# 'jarvis_ref.wav' doit être votre échantillon audio de Paul Bettany extrait d'Iron Man
+tts.tts_to_file(
+    text="At your service, sir. The local thermal diagnostics show normal readings.",
+    speaker_wav="jarvis_ref.wav",
+    language="en",
+    file_path="jarvis_cloned_output.wav"
+)
+print("Fichier de voix J.A.R.V.I.S. synthétisé avec succès !")
+</code></pre>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- TAB 4: VOCAL SANDBOX -->
+                <div class="tab-panel" id="tab-sandbox">
+                    <h2 class="nav-title" style="font-size: 1.3rem; margin-bottom: 20px; padding-left: 0; color: var(--cyan);">Bac à Sable Vocal Interactif</h2>
+                    <p style="margin-bottom: 25px; color: var(--gray-muted);">Testez et affinez des voix à la volée. Nous utilisons les synthétiseurs natifs de votre navigateur avec des paramètres de hauteur et de vitesse calibrés pour imiter le calme robotique de Jarvis.</p>
+                    
+                    <div class="sandbox-layout">
+                        <!-- Main Controls -->
+                        <div class="sandbox-main">
+                            <div class="form-group">
+                                <label class="form-label" for="sandboxText">TEXTE À SYNTHÉTISER</label>
+                                <textarea class="sandbox-textarea" id="sandboxText">Welcome back, sir. I have ran a full system diagnostic. All local engines are online and reporting normal parameters.</textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="voiceSelect">CHOIX DE LA VOIX SYSTÈME</label>
+                                <select class="select-voice" id="voiceSelect" onchange="testVoiceChange()"></select>
+                            </div>
+
+                            <div class="slider-controls">
+                                <div class="slider-group">
+                                    <div class="slider-header">
+                                        <label class="form-label" for="pitchRange">HAUTEUR (PITCH)</label>
+                                        <span class="slider-val" id="pitchVal">1.0</span>
+                                    </div>
+                                    <input type="range" id="pitchRange" min="0.5" max="2" step="0.05" value="1.0" oninput="updateSliders()">
+                                </div>
+                                <div class="slider-group">
+                                    <div class="slider-header">
+                                        <label class="form-label" for="rateRange">VITESSE (RATE)</label>
+                                        <span class="slider-val" id="rateVal">1.25</span>
+                                    </div>
+                                    <input type="range" id="rateRange" min="0.5" max="3" step="0.05" value="1.25" oninput="updateSliders()">
+                                </div>
+                            </div>
+
+                            <div class="sandbox-btn-group">
+                                <button class="btn-primary" onclick="synthesizeSpeech()" id="btnSynthesize">
+                                    <span>🔊</span> DICTER LE TEXTE
+                                </button>
+                                <button class="btn-secondary" onclick="stopSpeech()">
+                                    STOP
+                                </button>
+                            </div>
+
+                            <!-- SCI-FI PROGRESS BAR -->
+                            <div id="synthesisProgressContainer" style="display: none; margin-top: 20px; background: rgba(0, 229, 255, 0.03); border: 1px dashed rgba(0, 229, 255, 0.2); padding: 15px; border-radius: 8px; box-shadow: inset 0 0 10px rgba(0, 229, 255, 0.05); transition: all 0.3s ease;">
+                                <div style="display: flex; justify-content: space-between; font-family: 'Rajdhani', sans-serif; font-size: 0.85rem; color: var(--cyan); margin-bottom: 8px; letter-spacing: 1px;">
+                                    <span id="progressStatusText">CALCUL DE LA VOIX CLONÉE J.A.R.V.I.S. en cours...</span>
+                                    <span id="progressPercentText">0%</span>
+                                </div>
+                                <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; position: relative;">
+                                    <div id="synthesisProgressBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--cyan), #00ff66); box-shadow: 0 0 8px var(--cyan-glow); border-radius: 3px; transition: width 0.3s ease-out; position: relative;">
+                                        <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); animation: scan-progress 1.5s infinite;"></div>
+                                    </div>
+                                </div>
+                                <div id="progressDetailedStatus" style="font-family: 'Rajdhani', sans-serif; font-size: 0.75rem; color: var(--gray-muted); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Initialisation des réseaux neuronaux d'Iron Man...</div>
+                            </div>
+                        </div>
+
+                        <!-- Presets list -->
+                        <div class="sandbox-presets" style="max-height: 500px; overflow-y: auto; padding-right: 5px;">
+                            <h4 class="preset-title" style="margin-bottom: 8px; color: var(--cyan); font-size: 0.9rem;">🇬🇧 CITATIONS ANGLAIS</h4>
+                            
+                            <button class="preset-btn" onclick="loadPreset('Welcome back, sir. I have ran a full system diagnostic. All local engines are online and reporting normal parameters.', 1.0, 1.25, 'bm_george')" style="margin-bottom: 8px; width: 100%;">
+                                <div class="preset-quote">"Welcome back, sir..."</div>
+                                <div class="preset-desc">Diagnostic de démarrage standard en anglais.</div>
+                            </button>
+
+                            <button class="preset-btn" onclick="loadPreset('For you, sir, always.', 1.0, 1.25, 'bm_george')" style="margin-bottom: 8px; width: 100%;">
+                                <div class="preset-quote">"For you, sir, always."</div>
+                                <div class="preset-desc">Réplique chaleureuse et iconique de dévouement.</div>
+                            </button>
+
+                            <button class="preset-btn" onclick="loadPreset('The house looks clean. I have detected no intrusive anomalies.', 1.0, 1.25, 'bm_george')" style="margin-bottom: 15px; width: 100%;">
+                                <div class="preset-quote">"The house looks clean..."</div>
+                                <div class="preset-desc">Rapport de sécurité domestique.</div>
+                            </button>
+
+                            <h4 class="preset-title" style="margin-bottom: 8px; color: var(--amber); font-size: 0.9rem;">🇫🇷 CITATIONS FRANÇAIS</h4>
+
+                            <button class="preset-btn" onclick="loadPreset('Bonjour Monsieur. Tous les systèmes locaux sont opérationnels. L\'analyse thermique locale est nominale.', 1.0, 1.25, 'ff_siwis')" style="margin-bottom: 8px; width: 100%;">
+                                <div class="preset-quote">"Bonjour Monsieur..."</div>
+                                <div class="preset-desc">Diagnostic d'accueil de Jarvis en français.</div>
+                            </button>
+
+                            <button class="preset-btn" onclick="loadPreset('À votre service, Monsieur. Toujours.', 1.0, 1.25, 'ff_siwis')" style="margin-bottom: 8px; width: 100%;">
+                                <div class="preset-quote">"À votre service, Monsieur..."</div>
+                                <div class="preset-desc">Dévouement total de l'assistant en français.</div>
+                            </button>
+
+                            <button class="preset-btn" onclick="loadPreset('J\'ai détecté des anomalies mineures dans la base de données locale, mais rien de critique.', 1.0, 1.25, 'ff_siwis')" style="margin-bottom: 8px; width: 100%;">
+                                <div class="preset-quote">"J'ai détecté des anomalies..."</div>
+                                <div class="preset-desc">Rapport d'anomalies de la base de données.</div>
+                            </button>
+
+                            <button class="preset-btn" onclick="loadPreset('Démarrage des diagnostics. Importation des préférences et calibrage de l\'environnement virtuel. Téléchargement terminé. Nous sommes en ligne et opérationnels.', 1.0, 1.25, 'xtts_fr')" style="margin-bottom: 8px; width: 100%; border-color: rgba(0, 229, 255, 0.2); background: rgba(0, 229, 255, 0.02);">
+                                <div class="preset-quote" style="color: var(--cyan);">"Démarrage des diagnostics..."</div>
+                                <div class="preset-desc">Calibrage complet J.A.R.V.I.S. (XTTS v2 Clonage)</div>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- EXTRACTED REFERENCE CARD -->
+                    <div id="refCard" class="dashboard-card" style="margin-top: 30px; border-color: var(--amber); background: rgba(255, 145, 0, 0.03); box-shadow: 0 0 15px rgba(255, 145, 0, 0.05); transition: all 0.5s ease-in-out;">
+                        <div class="card-title" style="color: var(--amber); border-color: rgba(255, 145, 0, 0.15);">ÉCHANTILLON EXTRACT DE YOUTUBE <span style="font-size: 0.85rem; border: 1px solid var(--amber); padding: 2px 6px; border-radius: 4px; color: var(--amber);">ACTIF</span></div>
+                        <p style="font-size: 0.9rem; color: var(--gray-muted); margin-bottom: 15px;">L'agent a téléchargé avec succès le Short YouTube <span style="color: var(--cyan);">q-HN5tsWAUg</span>, extrait la bande-son originale de J.A.R.V.I.S., puis l'a convertie au format optimal <strong>22050Hz Mono PCM WAV</strong> pour servir de référence au clônage local.</p>
+                        <button class="btn-primary" onclick="playExtractedReference()" style="background: var(--amber); border-color: var(--amber); color: var(--bg-dark); box-shadow: 0 0 15px var(--amber-glow); padding: 10px 20px;">
+                            <span>▶️</span> ÉCOUTER L'ÉCHANTILLON EXTRAIT
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 5: SYSTEM ACCESS & SECURITY -->
+                <div class="tab-panel" id="tab-access">
+                    <h2 class="nav-title" style="font-size: 1.3rem; margin-bottom: 20px; padding-left: 0; color: var(--cyan);">Permissions & Accès de l'Agent AI</h2>
+                    <p style="margin-bottom: 20px; color: var(--gray-muted);">Protocole de sécurité d'Antigravity permettant la bonne exécution locale de notre assistant vocal.</p>
+                    
+                    <div class="dashboard-card" style="margin-bottom: 25px; border-color: rgba(0, 255, 102, 0.3);">
+                        <div class="card-title" style="color: #00ff66; border-color: rgba(0, 255, 102, 0.1);">ACCÈS AU DOSSIER LOCAL AUTORISÉ <span style="font-size: 0.85rem; border: 1px solid #00ff66; padding: 2px 6px; border-radius: 4px;">ACTIF</span></div>
+                        <p style="color: var(--white); font-weight: bold; margin-bottom: 10px;">Répertoire de travail :</p>
+                        <code style="background: rgba(0,0,0,0.4); padding: 5px 10px; border-radius: 4px; color: var(--cyan); display: inline-block; margin-bottom: 15px;">/Users/thononpierre/Documents/Windsurf/CascadeProjects/windsurf-project/TTS_Jarvis</code>
+                        <p style="font-size: 0.9rem; color: var(--gray-muted);">L'agent a les pleins droits pour écrire vos scripts Python (`clone_jarvis.py`, `generate_kokoro.py`), créer les dossiers requis et exécuter les tests locaux. Vous gardez un contrôle total sur toutes les commandes système demandées grâce à la validation à chaque étape.</p>
+                    </div>
+
+                    <div class="dashboard-card" style="border-color: rgba(255, 145, 0, 0.3);">
+                        <div class="card-title" style="color: var(--amber); border-color: rgba(255, 145, 0, 0.1);">PROCHAINES ÉTAPES DE LA MISSION</div>
+                        <ul style="list-style-type: none; padding-left: 0; color: var(--gray-muted); display: flex; flex-direction: column; gap: 12px; font-size: 0.95rem;">
+                            <li><span style="color: var(--cyan); font-weight: bold; margin-right: 8px;">[1]</span> Création du script Python d'installation locale automatisée.</li>
+                            <li><span style="color: var(--cyan); font-weight: bold; margin-right: 8px;">[2]</span> Récupération d'un fichier audio propre de Jarvis (échantillon de Paul Bettany).</li>
+                            <li><span style="color: var(--cyan); font-weight: bold; margin-right: 8px;">[3]</span> Exécution des tests de clônage vocal via Kokoro ONNX ou XTTS v2.</li>
+                            <li><span style="color: var(--cyan); font-weight: bold; margin-right: 8px;">[4]</span> Assemblage d'un assistant IA complet (STT Whisper + Ollama LLM + TTS Jarvis).</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- AUDIO SYNTH & CONTROL JAVASCRIPT -->
+    <script>
+        // Tab switching logic
+        const navButtons = document.querySelectorAll('.nav-btn');
+        const tabPanels = document.querySelectorAll('.tab-panel');
+
+        navButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetTab = btn.getAttribute('data-tab');
+                
+                // Play futuristic click synth sound
+                playClickSound();
+
+                // Switch buttons active state
+                navButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                // Switch panel active state
+                tabPanels.forEach(panel => {
+                    panel.classList.remove('active');
+                    if(panel.id === `tab-${targetTab}`) {
+                        panel.classList.add('active');
+                        appendTerminalLog(`Console basculée sur l'onglet : ${targetTab.toUpperCase()}`, 'info');
+                    }
+                });
+            });
+        });
+
+        // Digital Clock
+        function updateClock() {
+            const clockEl = document.getElementById('systemClock');
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            clockEl.textContent = `${hours}:${minutes}:${seconds}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Web Audio API Sound Synthesizer
+        let audioCtx;
+        function initAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playClickSound() {
+            try {
+                initAudioContext();
+                if (!audioCtx) return;
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime); // High pitch synth beep
+                osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.15);
+
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.15);
+            } catch (e) {
+                console.log("Audio Web non supporté ou bloqué.");
+            }
+        }
+
+        function playStartBeep() {
+            try {
+                initAudioContext();
+                if (!audioCtx) return;
+
+                const osc1 = audioCtx.createOscillator();
+                const osc2 = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc1.connect(gain);
+                osc2.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc1.type = 'sine';
+                osc1.frequency.setValueAtTime(523.25, audioCtx.currentTime); // Do5
+                osc1.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.08); // Mi5
+
+                osc2.type = 'triangle';
+                osc2.frequency.setValueAtTime(261.63, audioCtx.currentTime); // Do4
+                osc2.frequency.setValueAtTime(329.63, audioCtx.currentTime + 0.08); // Mi4
+
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+
+                osc1.start();
+                osc2.start();
+                osc1.stop(audioCtx.currentTime + 0.35);
+                osc2.stop(audioCtx.currentTime + 0.35);
+            } catch(e) {
+                console.log(e);
+            }
+        }
+
+        // Terminal Log Appender
+        function appendTerminalLog(text, type = '') {
+            const logsContainer = document.getElementById('terminalLogs');
+            if(!logsContainer) return;
+            
+            const line = document.createElement('div');
+            line.className = `terminal-line ${type}`;
+            
+            const prompt = document.createElement('span');
+            prompt.className = 'terminal-prompt';
+            prompt.textContent = '>';
+            
+            line.appendChild(prompt);
+            line.appendChild(document.createTextNode(` [SYS_LOG] ${text}`));
+            
+            logsContainer.appendChild(line);
+            logsContainer.scrollTop = logsContainer.scrollHeight;
+        }
+
+        // Web Speech API Sandbox Logic
+        let synth = window.speechSynthesis;
+        let voices = [];
+        const voiceSelect = document.getElementById('voiceSelect');
+
+        // High fidelity local backend voices
+        const localVoices = [
+            { name: "🤖 J.A.R.V.I.S. (Kokoro - George British Accent)", value: "bm_george", isLocal: true },
+            { name: "🤖 J.A.R.V.I.S. (Kokoro - Lewis British Accent)", value: "bm_lewis", isLocal: true },
+            { name: "🤖 J.A.R.V.I.S. (Kokoro - Adam American Accent)", value: "am_adam", isLocal: true },
+            { name: "🤖 J.A.R.V.I.S. (Kokoro - Nicole Female Accent)", value: "af_nicole", isLocal: true },
+            { name: "🤖 J.A.R.V.I.S. (Kokoro - French Female)", value: "ff_siwis", isLocal: true },
+            { name: "🤖 J.A.R.V.I.S. (Piper - Voice Clone)", value: "piper", isLocal: true },
+            { name: "🔥 J.A.R.V.I.S. (XTTS v2 - Paul Bettany Cloned English)", value: "xtts_en", isLocal: true },
+            { name: "🔥 J.A.R.V.I.S. (XTTS v2 - Paul Bettany Cloned French)", value: "xtts_fr", isLocal: true }
+        ];
+
+        function populateVoiceList() {
+            voiceSelect.innerHTML = '';
+            
+            // 1. Prepend high-fidelity local engines group
+            const localGroup = document.createElement('optgroup');
+            localGroup.label = "MOTEURS VOCAUX J.A.R.V.I.S. (LOCAL BACKEND)";
+            
+            localVoices.forEach(v => {
+                const option = document.createElement('option');
+                option.textContent = v.name;
+                option.value = v.value;
+                option.setAttribute('data-is-local', 'true');
+                localGroup.appendChild(option);
+            });
+            voiceSelect.appendChild(localGroup);
+            
+            // 2. Add fallback system voices group
+            if (synth) {
+                voices = synth.getVoices();
+                if (voices.length > 0) {
+                    const fallbackGroup = document.createElement('optgroup');
+                    fallbackGroup.label = "VOIX DU SYSTÈME (FALLBACK SYNTHÉ)";
+                    
+                    voices.forEach((voice, i) => {
+                        const option = document.createElement('option');
+                        option.textContent = `${voice.name} (${voice.lang})`;
+                        option.value = voice.name;
+                        option.setAttribute('data-is-local', 'false');
+                        option.setAttribute('data-lang', voice.lang);
+                        option.setAttribute('data-name', voice.name);
+                        fallbackGroup.appendChild(option);
+                    });
+                    voiceSelect.appendChild(fallbackGroup);
+                }
+            }
+        }
+
+        populateVoiceList();
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = () => {
+                populateVoiceList();
+            };
+        }
+
+        function updateSliders() {
+            document.getElementById('pitchVal').textContent = document.getElementById('pitchRange').value;
+            document.getElementById('rateVal').textContent = document.getElementById('rateRange').value;
+        }
+
+        let activeAudio = null;
+
+        function fallbackSynthesize(text, pitchVal, rateVal) {
+            if (!synth) return;
+            if (synth.speaking) {
+                synth.cancel();
+            }
+            const utterThis = new SpeechSynthesisUtterance(text);
+            const selectedOption = voiceSelect.selectedOptions[0];
+            const isLocal = selectedOption ? selectedOption.getAttribute('data-is-local') === 'true' : false;
+            
+            if (!isLocal && selectedOption) {
+                const selectedVoiceName = selectedOption.getAttribute('data-name');
+                const activeVoice = voices.find(v => v.name === selectedVoiceName);
+                if (activeVoice) {
+                    utterThis.voice = activeVoice;
+                }
+            } else {
+                // If local voice selected but falling back, look for a nice GB accent
+                const defaultJarvisVoice = voices.find(v => 
+                    v.lang.includes('en-GB') || 
+                    v.name.toLowerCase().includes('daniel') || 
+                    v.name.toLowerCase().includes('alex')
+                );
+                if (defaultJarvisVoice) {
+                    utterThis.voice = defaultJarvisVoice;
+                }
+            }
+            
+            utterThis.pitch = pitchVal;
+            utterThis.rate = rateVal;
+            appendTerminalLog(`Génération vocale standard : "${text.substring(0, 30)}..."`, 'success');
+            synth.speak(utterThis);
+        }
+
+        let progressInterval = null;
+
+        function animateProgressBar(modelType) {
+            const container = document.getElementById('synthesisProgressContainer');
+            const bar = document.getElementById('synthesisProgressBar');
+            const pctText = document.getElementById('progressPercentText');
+            const statusText = document.getElementById('progressStatusText');
+            const detailedStatus = document.getElementById('progressDetailedStatus');
+            const btn = document.getElementById('btnSynthesize');
+
+            // Reset state
+            clearInterval(progressInterval);
+            container.style.display = 'block';
+            container.style.borderColor = 'var(--cyan)';
+            container.style.background = 'rgba(0, 229, 255, 0.03)';
+            bar.style.width = '0%';
+            bar.style.background = 'linear-gradient(90deg, var(--cyan), #00ff66)';
+            pctText.textContent = '0%';
+            btn.disabled = true;
+            btn.style.opacity = '0.5';
+
+            let duration = modelType === 'xtts' ? 20000 : 2500; // 20s for XTTS, 2.5s for Kokoro/Piper
+            let elapsed = 0;
+            let intervalTime = 100;
+
+            const xttsPhases = [
+                "Chargement du modèle de voix J.A.R.V.I.S. en mémoire GPU (MPS)...",
+                "Extraction des latents acoustiques de jarvis_ref.wav...",
+                "Inférence neuronale du réseau de neurones XTTS v2...",
+                "Traitement de la voix clonée de Paul Bettany...",
+                "Application des filtres temporels et fréquentiels Librosa...",
+                "Finalisation du fichier audio haute-fidélité..."
+            ];
+
+            const kokoroPhases = [
+                "Requête transmise au serveur local...",
+                "Inférence rapide du modèle ONNX Kokoro...",
+                "Resampling audio et application des filtres vocaux..."
+            ];
+
+            statusText.textContent = modelType === 'xtts' 
+                ? "CLONAGE VOCAL ZERO-SHOT J.A.R.V.I.S. (XTTS v2)..." 
+                : "SYNTHÈSE VOCALE HAUTE-FIDÉLITÉ (KOKORO / PIPER)...";
+
+            detailedStatus.textContent = modelType === 'xtts' ? xttsPhases[0] : kokoroPhases[0];
+
+            progressInterval = setInterval(() => {
+                elapsed += intervalTime;
+                let pct = (elapsed / duration) * 100;
+                
+                // Slow down progress as we approach 95% so it doesn't hit 100% until fetch completes
+                if (pct >= 95) {
+                    pct = 95 + (pct - 95) * 0.05;
+                }
+                
+                pct = Math.min(98, Math.round(pct));
+                bar.style.width = pct + '%';
+                pctText.textContent = pct + '%';
+
+                // Change detailed status based on progress
+                if (modelType === 'xtts') {
+                    let phaseIndex = Math.min(xttsPhases.length - 1, Math.floor((pct / 100) * xttsPhases.length));
+                    detailedStatus.textContent = xttsPhases[phaseIndex];
+                } else {
+                    let phaseIndex = Math.min(kokoroPhases.length - 1, Math.floor((pct / 100) * kokoroPhases.length));
+                    detailedStatus.textContent = kokoroPhases[phaseIndex];
+                }
+            }, intervalTime);
+        }
+
+        function finishProgressBar(isSuccess) {
+            clearInterval(progressInterval);
+            const container = document.getElementById('synthesisProgressContainer');
+            const bar = document.getElementById('synthesisProgressBar');
+            const pctText = document.getElementById('progressPercentText');
+            const statusText = document.getElementById('progressStatusText');
+            const detailedStatus = document.getElementById('progressDetailedStatus');
+            const btn = document.getElementById('btnSynthesize');
+
+            btn.disabled = false;
+            btn.style.opacity = '1';
+
+            if (isSuccess) {
+                bar.style.width = '100%';
+                pctText.textContent = '100%';
+                bar.style.background = '#00ff66';
+                container.style.borderColor = '#00ff66';
+                container.style.background = 'rgba(0, 255, 102, 0.03)';
+                statusText.textContent = "SYNTHÈSE VOCALE RÉUSSIE !";
+                statusText.style.color = "#00ff66";
+                detailedStatus.textContent = "Lecture audio J.A.R.V.I.S. en cours...";
+                detailedStatus.style.color = "#00ff66";
+
+                setTimeout(() => {
+                    container.style.opacity = '0';
+                    setTimeout(() => {
+                        container.style.display = 'none';
+                        container.style.opacity = '1';
+                        statusText.style.color = 'var(--cyan)';
+                        detailedStatus.style.color = 'var(--gray-muted)';
+                    }, 500);
+                }, 2500);
+            } else {
+                container.style.borderColor = '#ff3366';
+                container.style.background = 'rgba(255, 51, 102, 0.03)';
+                bar.style.background = '#ff3366';
+                statusText.textContent = "ÉCHEC DE LA SYNTHÈSE VOCALE !";
+                statusText.style.color = "#ff3366";
+                detailedStatus.textContent = "Bascule sur le synthétiseur système...";
+                detailedStatus.style.color = "#ff3366";
+
+                setTimeout(() => {
+                    container.style.display = 'none';
+                    statusText.style.color = 'var(--cyan)';
+                    detailedStatus.style.color = 'var(--gray-muted)';
+                }, 3000);
+            }
+        }
+
+        function synthesizeSpeech() {
+            const text = document.getElementById('sandboxText').value;
+            const pitch = parseFloat(document.getElementById('pitchRange').value);
+            const rate = parseFloat(document.getElementById('rateRange').value);
+
+            const selectedOption = voiceSelect.selectedOptions[0];
+            const isLocal = selectedOption ? selectedOption.getAttribute('data-is-local') === 'true' : true;
+            const voiceValue = selectedOption ? selectedOption.value : 'bm_george';
+
+            const isLocalServer = window.location.protocol !== 'file:' && window.location.hostname !== '';
+
+            if (isLocalServer && isLocal) {
+                if (activeAudio) {
+                    activeAudio.pause();
+                }
+                const modelType = voiceValue.startsWith('xtts_') ? 'xtts' : (voiceValue === 'piper' ? 'piper' : 'kokoro');
+                
+                // Show and animate progress bar
+                animateProgressBar(modelType);
+                
+                const url = `/synthesize?text=${encodeURIComponent(text)}&pitch=${pitch}&rate=${rate}&model=${modelType}&voice=${voiceValue}`;
+                appendTerminalLog(`Requête de synthèse vocale haute-fidélité J.A.R.V.I.S. (Voix: ${voiceValue})...`, 'info');
+                
+                fetch(url)
+                    .then(response => {
+                        if (!response.ok) throw new Error("Serveur local injoignable");
+                        return response.blob();
+                    })
+                    .then(blob => {
+                        const audioUrl = URL.createObjectURL(blob);
+                        activeAudio = new Audio(audioUrl);
+                        activeAudio.play();
+                        appendTerminalLog(`Audio J.A.R.V.I.S. local synthétisé avec succès ! (Pitch: ${pitch}, Rate: ${rate})`, 'success');
+                        
+                        // Finish progress bar with success
+                        finishProgressBar(true);
+                    })
+                    .catch(err => {
+                        appendTerminalLog(`Serveur injoignable. Bascule sur la synthèse système.`, 'warning');
+                        
+                        // Finish progress bar with failure
+                        finishProgressBar(false);
+                        fallbackSynthesize(text, pitch, rate);
+                    });
+            } else {
+                fallbackSynthesize(text, pitch, rate);
+            }
+        }
+
+        // ARC REACTOR TRIGGERS
+        function triggerJarvisVoice() {
+            playStartBeep();
+            
+            const statusEl = document.getElementById('arcStatusText');
+            statusEl.textContent = "PROTOCOLE JARVIS ACTIVÉ";
+            statusEl.style.color = "#00ff66";
+            
+            appendTerminalLog("Protocole d'accueil Jarvis sollicité.", 'success');
+            
+            const greetingText = "Welcome back, sir. All core servers are online. I have ran a standard network security analysis and local storage checks. We are fully secure and ready for your commands, sir.";
+            const isLocalServer = window.location.protocol !== 'file:' && window.location.hostname !== '';
+
+            // User preferred defaults
+            const preferredPitch = 1.0;
+            const preferredRate = 1.25;
+
+            if (isLocalServer) {
+                if (activeAudio) {
+                    activeAudio.pause();
+                }
+                const url = `/synthesize?text=${encodeURIComponent(greetingText)}&pitch=${preferredPitch}&rate=${preferredRate}&model=kokoro&voice=bm_george`;
+                appendTerminalLog(`Chargement de la voix J.A.R.V.I.S. haute-fidélité...`, 'info');
+                
+                fetch(url)
+                    .then(response => {
+                        if (!response.ok) throw new Error("Échec de la synthèse");
+                        return response.blob();
+                    })
+                    .then(blob => {
+                        const audioUrl = URL.createObjectURL(blob);
+                        activeAudio = new Audio(audioUrl);
+                        activeAudio.play();
+                        
+                        activeAudio.onended = () => {
+                            statusEl.textContent = "J.A.R.V.I.S. CENTRAL CORE";
+                            statusEl.style.color = "var(--cyan)";
+                        };
+                        appendTerminalLog(`Accueil J.A.R.V.I.S. vocalisé avec succès !`, 'success');
+                    })
+                    .catch(err => {
+                        appendTerminalLog(`Erreur de connexion. Bascule sur la synthèse système.`, 'warning');
+                        fallbackReactorVoice();
+                    });
+            } else {
+                fallbackReactorVoice();
+            }
+
+            function fallbackReactorVoice() {
+                if (synth) {
+                    if (synth.speaking) {
+                        synth.cancel();
+                    }
+                    const utterThis = new SpeechSynthesisUtterance(greetingText);
+                    const defaultJarvisVoice = voices.find(v => 
+                        v.lang.includes('en-GB') || 
+                        v.name.toLowerCase().includes('daniel') || 
+                        v.name.toLowerCase().includes('alex') ||
+                        v.name.toLowerCase().includes('samantha')
+                    );
+                    if (defaultJarvisVoice) {
+                        utterThis.voice = defaultJarvisVoice;
+                    }
+                    utterThis.pitch = 0.75;
+                    utterThis.rate = 0.85;
+                    synth.speak(utterThis);
+                    
+                    utterThis.onend = () => {
+                        statusEl.textContent = "J.A.R.V.I.S. CENTRAL CORE";
+                        statusEl.style.color = "var(--cyan)";
+                    };
+                } else {
+                    setTimeout(() => {
+                        statusEl.textContent = "J.A.R.V.I.S. CENTRAL CORE";
+                        statusEl.style.color = "var(--cyan)";
+                    }, 5000);
+                }
+            }
+        }
+
+        function stopSpeech() {
+            if (activeAudio) {
+                activeAudio.pause();
+            }
+            if (synth && synth.speaking) {
+                synth.cancel();
+            }
+            appendTerminalLog("Synthèse vocale interrompue.", 'warning');
+        }
+
+        function loadPreset(text, pitch, rate, voiceCode = 'bm_george') {
+            playClickSound();
+            document.getElementById('sandboxText').value = text;
+            document.getElementById('pitchRange').value = pitch;
+            document.getElementById('rateRange').value = rate;
+            updateSliders();
+            
+            if (voiceCode) {
+                voiceSelect.value = voiceCode;
+            }
+            
+            appendTerminalLog(`Preset vocal chargé (${voiceCode}).`, 'info');
+            synthesizeSpeech();
+        }
+
+        function testVoiceChange() {
+            playClickSound();
+            const selectedOption = voiceSelect.selectedOptions[0];
+            const name = selectedOption ? selectedOption.text : '';
+            const voiceValue = selectedOption ? selectedOption.value : '';
+            
+            appendTerminalLog(`Voix sélectionnée : ${name}`, 'info');
+            
+            const refCard = document.getElementById('refCard');
+            if (refCard) {
+                if (voiceValue.startsWith('xtts_')) {
+                    refCard.style.borderColor = 'var(--cyan)';
+                    refCard.style.boxShadow = '0 0 25px rgba(0, 229, 255, 0.3)';
+                    refCard.style.background = 'rgba(0, 229, 255, 0.05)';
+                    appendTerminalLog(`[CLONAGE] Liaison active : XTTS v2 couplé avec l'empreinte jarvis_ref.wav !`, 'warning');
+                } else {
+                    refCard.style.borderColor = 'var(--amber)';
+                    refCard.style.boxShadow = '0 0 15px rgba(255, 145, 0, 0.05)';
+                    refCard.style.background = 'rgba(255, 145, 0, 0.03)';
+                }
+            }
+        }
+
+        function playExtractedReference() {
+            playClickSound();
+            if (activeAudio) {
+                activeAudio.pause();
+            }
+            activeAudio = new Audio('/audio_reference');
+            activeAudio.play();
+            appendTerminalLog("Lecture de l'échantillon J.A.R.V.I.S. extrait de YouTube.", 'info');
+        }
+
+        // CODE BLOCK COPY UTILITY
+        function copyCode(button) {
+            const preElement = button.closest('.code-block-wrapper').querySelector('pre');
+            const codeText = preElement.innerText;
+            
+            navigator.clipboard.writeText(codeText).then(() => {
+                const originalText = button.textContent;
+                button.textContent = "Copié !";
+                button.style.backgroundColor = "var(--cyan)";
+                button.style.color = "var(--bg-dark)";
+                
+                playClickSound();
+                appendTerminalLog("Code copié dans le presse-papier.", 'success');
+                
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.style.backgroundColor = "transparent";
+                    button.style.color = "var(--cyan)";
+                }, 2000);
+            }).catch(err => {
+                alert("Erreur lors de la copie du code.");
+            });
+        }
+    </script>
+</body>
+</html>
